@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COORBIT — Connect. Collaborate. Create. Grow. Launch.</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              bg: '#070A12',
+              surface: '#0F1623',
+              elevated: '#141D2E',
+              border: '#1E293B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    /* Smooth ring transitions */
+    .ring-progress { transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Drag and drop visual cues */
+    .kanban-card.dragging { opacity: 0.45; transform: scale(0.97); }
+    .kanban-col.drag-over { border-color: #3B82F6 !important; background-color: rgba(59, 130, 246, 0.08) !important; }
+
+    /* Fade-in animation for views & modals */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.25s ease-out both; }
+
+    /* Subtle grid background for Creation Graph hero */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-obsidian-bg dark:text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+
+  <!-- App Shell -->
+  <div id="app" class="flex min-h-screen w-full relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+    <!-- Left Sidebar Navigation -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0B101D] border-r border-slate-200 dark:border-obsidian-border flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
+      <!-- Brand Header -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-obsidian-border shrink-0">
+        <button onclick="navigate('home')" class="flex items-center gap-3 group focus:outline-none">
+          <!-- Geometric Orbit SVG Logo -->
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="orbitGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#06B6D4"/>
+                <stop offset="0.5" stop-color="#6366F1"/>
+                <stop offset="1" stop-color="#10B981"/>
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="17" stroke="url(#orbitGrad)" stroke-width="2.2" stroke-opacity="0.35"/>
+            <ellipse cx="20" cy="20" rx="16" ry="7.5" transform="rotate(-30 20 20)" stroke="url(#orbitGrad)" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="5" fill="url(#orbitGrad)"/>
+            <circle cx="32.5" cy="12.5" r="2.8" fill="#10B981"/>
+          </svg>
+          <div class="text-left leading-tight">
+            <div class="font-display font-extrabold text-lg tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent">COORBIT</div>
+            <div class="text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-wider uppercase">Creation Ecosystem</div>
+          </div>
+        </button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-1"></nav>
+
+      <!-- Active User Mini Card -->
+      <div class="p-3 border-t border-slate-200 dark:border-obsidian-border shrink-0">
+        <button onclick="openProfileModal()" class="w-full flex items-center gap-3 p-2.5 rounded-xl bg-slate-100/80 dark:bg-obsidian-surface hover:bg-slate-200/70 dark:hover:bg-obsidian-elevated border border-slate-200/70 dark:border-obsidian-border transition text-left">
+          <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-user-name" class="text-sm font-semibold truncate"></div>
+            <div id="sidebar-user-role" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 h-16 bg-white/85 dark:bg-[#070A12]/85 backdrop-blur-md border-b border-slate-200 dark:border-obsidian-border px-4 lg:px-6 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" aria-label="Open menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <!-- Global Search -->
+          <div class="relative w-full max-w-md hidden sm:block">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input id="global-search-input" type="text" placeholder="Search people, ideas, projects, skills..." oninput="handleGlobalSearch(this.value)" class="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border focus:outline-none focus:ring-2 focus:ring-cyan-500/50 transition" />
+            <div id="global-search-results" class="hidden absolute left-0 right-0 top-12 bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto z-50"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Quick Live Match Pill -->
+          <button onclick="openProfileModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Edit My Skills
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-surface border border-transparent hover:border-slate-200 dark:hover:border-obsidian-border transition" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <!-- Notifications Bell -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-obsidian-surface border border-transparent hover:border-slate-200 dark:hover:border-obsidian-border transition" aria-label="Notifications">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <span id="notif-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center"></span>
+            </button>
+            <div id="notif-dropdown" class="hidden absolute right-0 top-12 w-80 sm:w-96 bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border rounded-2xl shadow-2xl overflow-hidden z-50">
+              <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-border flex items-center justify-between">
+                <span class="font-display font-bold text-sm">Live Notifications</span>
+                <button onclick="markAllNotificationsRead()" class="text-xs text-cyan-500 hover:underline font-medium">Mark all read</button>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+            </div>
+          </div>
+
+          <!-- Profile Button -->
+          <button onclick="openProfileModal()" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-100 dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border hover:border-cyan-500/40 transition">
+            <div id="header-user-avatar" class="w-7 h-7 rounded-full bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-white font-bold text-[11px]"></div>
+            <span id="header-user-name" class="text-xs font-semibold hidden sm:inline max-w-[90px] truncate"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dynamic View Container -->
+      <main id="main-view" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1560px] w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div id="modal-content" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border rounded-2xl shadow-2xl animate-fade-up"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <script>
+    /*************************************************************************
+     * COORBIT — SINGLE-FILE REACTIVE STATE STORE & FULL 7-SYSTEM APPLICATION
+     *************************************************************************/
+
+    const STORAGE_KEY = 'coorbit_hackathon_state_v1';
+    const THEME_KEY = 'coorbit_theme';
+
+    const ALL_SKILLS = [
+      'React', 'Python', 'Node.js', 'Machine Learning', 'Figma', 'MongoDB',
+      'Docker', 'Public Speaking', 'TypeScript', 'UI/UX Design', 'Product Strategy', 'Data Science'
+    ];
+    const ALL_DOMAINS = ['All', 'Web Dev', 'AI/ML', 'Design', 'Product', 'Data', 'Hardware'];
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function initials(name) {
+      return (name || 'U').split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase();
+    }
+
+    function generateHeatmapSeed() {
+      const cells = [];
+      const today = new Date();
+      for (let i = 83; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dateStr = d.toISOString().split('T')[0];
+        const r = Math.random();
+        let count = 0;
+        if (r > 0.78) count = 4;
+        else if (r > 0.56) count = 3;
+        else if (r > 0.36) count = 2;
+        else if (r > 0.18) count = 1;
+        if (i === 0) count = Math.max(count, 2);
+        cells.push({ date: dateStr, count });
+      }
+      return cells;
+    }
+
+    function getSeedState() {
+      return {
+        currentUser: {
+          id: 'u-me',
+          name: 'Tulja Verma',
+          headline: 'Full-Stack Builder & Product Hacker',
+          level: 'LVL 7 | BUILDER',
+          domain: 'Web Dev',
+          verification: 'Top Builder',
+          bio: 'Passionate about building creation-first tools, AI assistants, and scalable MERN platforms for real users.',
+          skills: ['React', 'Node.js', 'MongoDB', 'Figma'],
+          learning: ['Machine Learning', 'Python', 'Docker'],
+          goals: 'Ship an AI-powered collaborative product at the hackathon'
+        },
+        creators: [
+          {
+            id: 'u-1', name: 'Arjun Sharma', level: 'LVL 12 | BUILDER', domain: 'AI/ML',
+            verification: 'Verified Mentor', mode: 'Remote',
+            bio: 'ML engineer building practical study and developer assistants. Strong in Python, PyTorch, and system design.',
+            skills: ['Python', 'Machine Learning', 'Data Science', 'Docker'],
+            learning: ['UI/UX Design', 'React'],
+            avatarGrad: 'from-cyan-500 to-emerald-500', yoe: 6
+          },
+          {
+            id: 'u-2', name: 'Priya Patel', level: 'LVL 9 | ARCHITECT', domain: 'Web Dev',
+            verification: 'Verified Mentor', mode: 'Hybrid',
+            bio: 'Full-stack developer specializing in React, Node.js, and cloud-native MongoDB architectures.',
+            skills: ['React', 'Node.js', 'MongoDB', 'TypeScript'],
+            learning: ['Figma', 'Public Speaking'],
+            avatarGrad: 'from-indigo-500 to-cyan-500', yoe: 5
+          },
+          {
+            id: 'u-3', name: 'Neel Mukherjee', level: 'LVL 10 | BUILDER', domain: 'Web Dev',
+            verification: 'Industry Certified', mode: 'Remote',
+            bio: 'Backend enthusiast focused on resilient APIs, Express microservices, Docker, and database performance.',
+            skills: ['Node.js', 'Docker', 'MongoDB', 'Python'],
+            learning: ['React', 'Product Strategy'],
+            avatarGrad: 'from-blue-500 to-indigo-600', yoe: 4
+          },
+          {
+            id: 'u-4', name: 'Sara Lin', level: 'LVL 11 | DESIGNER', domain: 'Design',
+            verification: 'Top Builder', mode: 'Remote',
+            bio: 'Product designer crafting clean design systems, rapid Figma prototypes, and delightful developer UX.',
+            skills: ['Figma', 'UI/UX Design', 'Product Strategy', 'Public Speaking'],
+            learning: ['React', 'TypeScript'],
+            avatarGrad: 'from-violet-500 to-pink-500', yoe: 5
+          },
+          {
+            id: 'u-5', name: 'Maya Chen', level: 'LVL 8 | STRATEGIST', domain: 'Product',
+            verification: 'Top Builder', mode: 'Hybrid',
+            bio: 'Founder-minded PM helping hackathon teams scope MVPs, interview users, and deliver crisp pitches.',
+            skills: ['Product Strategy', 'Public Speaking', 'Figma', 'Data Science'],
+            learning: ['Python', 'Machine Learning'],
+            avatarGrad: 'from-amber-500 to-orange-500', yoe: 4
+          },
+          {
+            id: 'u-6', name: 'David Okafor', level: 'LVL 9 | RESEARCHER', domain: 'Data',
+            verification: 'Industry Certified', mode: 'Remote',
+            bio: 'Data scientist turning noisy sensor and campus datasets into actionable real-time dashboards.',
+            skills: ['Python', 'Data Science', 'Machine Learning', 'MongoDB'],
+            learning: ['Node.js', 'Figma'],
+            avatarGrad: 'from-emerald-500 to-teal-500', yoe: 5
+          },
+          {
+            id: 'u-7', name: 'Elena Rostova', level: 'LVL 10 | MAKER', domain: 'Hardware',
+            verification: 'Verified Mentor', mode: 'Hybrid',
+            bio: 'IoT and edge computing engineer bridging physical sensors with web-based monitoring apps.',
+            skills: ['Python', 'Docker', 'Node.js', 'Product Strategy'],
+            learning: ['UI/UX Design', 'Machine Learning'],
+            avatarGrad: 'from-rose-500 to-amber-500', yoe: 7
+          },
+          {
+            id: 'u-8', name: 'Alex Rivera', level: 'LVL 7 | BUILDER', domain: 'Web Dev',
+            verification: 'Top Builder', mode: 'Remote',
+            bio: 'Frontend engineer obsessed with performance, interactive canvases, and accessible component libraries.',
+            skills: ['React', 'TypeScript', 'UI/UX Design', 'Figma'],
+            learning: ['Node.js', 'Docker'],
+            avatarGrad: 'from-sky-500 to-indigo-500', yoe: 3
+          }
+        ],
+        connections: ['u-2', 'u-4'],
+        ideas: [
+          {
+            id: 'idea-1', title: 'AI Study Assistant', category: 'AI Tool', status: 'recruiting',
+            summary: 'Build an intelligent study assistant that generates personalized learning plans and quizzes using ML.',
+            rolesNeeded: ['ML Engineer', 'UI Designer'],
+            skills: ['Python', 'Machine Learning', 'React', 'Figma'],
+            ownerId: 'u-1', memberIds: ['u-me', 'u-1', 'u-4'], upvotes: 24, upvoted: false,
+            teamId: 'team-1', promotedToBuildSpace: true
+          },
+          {
+            id: 'idea-2', title: 'Campus Connect Platform', category: 'Platform', status: 'active',
+            summary: 'A creation-first hub for students to discover compatible hackathon teammates based on skills and goals.',
+            rolesNeeded: ['Backend Dev', 'Product Lead'],
+            skills: ['React', 'Node.js', 'MongoDB', 'UI/UX Design'],
+            ownerId: 'u-2', memberIds: ['u-me', 'u-2', 'u-3'], upvotes: 31, upvoted: true,
+            teamId: 'team-2', promotedToBuildSpace: true
+          },
+          {
+            id: 'idea-3', title: 'VR Science Lab', category: 'Web App', status: 'recruiting',
+            summary: 'Interactive browser-based 3D sandbox for exploring chemistry reactions and physics simulations.',
+            rolesNeeded: ['Frontend Dev', '3D Designer'],
+            skills: ['React', 'TypeScript', 'Figma', 'Product Strategy'],
+            ownerId: 'u-8', memberIds: ['u-8', 'u-4'], upvotes: 18, upvoted: false,
+            teamId: null, promotedToBuildSpace: false
+          },
+          {
+            id: 'idea-4', title: 'EcoPulse Grid', category: 'Hardware', status: 'recruiting',
+            summary: 'Real-time microgrid energy monitoring dashboard powered by lightweight IoT telemetry.',
+            rolesNeeded: ['Data Scientist', 'IoT Engineer'],
+            skills: ['Python', 'Data Science', 'Docker', 'Node.js'],
+            ownerId: 'u-7', memberIds: ['u-7', 'u-6'], upvotes: 15, upvoted: false,
+            teamId: null, promotedToBuildSpace: false
+          },
+          {
+            id: 'idea-5', title: 'MediSync Triage', category: 'AI Tool', status: 'completed',
+            summary: 'Rapid clinic intake prototype that summarizes symptoms and prioritizes urgent cases for nurses.',
+            rolesNeeded: ['UI Designer'],
+            skills: ['Python', 'Machine Learning', 'React', 'MongoDB'],
+            ownerId: 'u-5', memberIds: ['u-5', 'u-1', 'u-2'], upvotes: 42, upvoted: false,
+            teamId: 'team-1', promotedToBuildSpace: true
+          }
+        ],
+        teams: [
+          {
+            id: 'team-1', name: 'Core AI Builders',
+            description: 'Focused on shipping AI-powered education and productivity tools.',
+            members: [
+              { userId: 'u-me', name: 'Tulja Verma', role: 'Owner', assignedProject: 'AI Study Assistant' },
+              { userId: 'u-1', name: 'Arjun Sharma', role: 'Mentor', assignedProject: 'AI Study Assistant' },
+              { userId: 'u-4', name: 'Sara Lin', role: 'Designer', assignedProject: 'AI Study Assistant' }
+            ],
+            projectIds: ['idea-1', 'idea-5']
+          },
+          {
+            id: 'team-2', name: 'Campus Makers',
+            description: 'Building community platforms and full-stack collaboration tools.',
+            members: [
+              { userId: 'u-2', name: 'Priya Patel', role: 'Admin', assignedProject: 'Campus Connect Platform' },
+              { userId: 'u-3', name: 'Neel Mukherjee', role: 'Developer', assignedProject: 'Campus Connect Platform' },
+              { userId: 'u-me', name: 'Tulja Verma', role: 'Developer', assignedProject: 'Campus Connect Platform' }
+            ],
+            projectIds: ['idea-2']
+          }
+        ],
+        applications: [
+          {
+            id: 'app-1', ideaId: 'idea-1', ideaTitle: 'AI Study Assistant', teamId: 'team-1',
+            applicantId: 'u-6', applicantName: 'David Okafor', role: 'Data Scientist',
+            message: 'Would love to help design the personalized learning recommendation model.',
+            status: 'pending', createdAt: '2h ago'
+          },
+          {
+            id: 'app-2', ideaId: 'idea-2', ideaTitle: 'Campus Connect Platform', teamId: 'team-2',
+            applicantId: 'u-5', applicantName: 'Maya Chen', role: 'Product Strategist',
+            message: 'Excited to run user interviews and coordinate the hackathon pitch.',
+            status: 'pending', createdAt: '5h ago'
+          }
+        ],
+        tasks: [
+          { id: 't-1', projectId: 'idea-1', title: 'Design onboarding & quiz UI', desc: 'Create Figma frames and responsive Tailwind layout.', assignee: 'Sara Lin', priority: 'High', status: 'done', startDay: 1, duration: 5 },
+          { id: 't-2', projectId: 'idea-1', title: 'Build React study dashboard', desc: 'Implement progress cards and session timer.', assignee: 'Tulja Verma', priority: 'High', status: 'inprogress', startDay: 4, duration: 7 },
+          { id: 't-3', projectId: 'idea-1', title: 'ML topic recommendation API', desc: 'Expose FastAPI endpoint for adaptive plans.', assignee: 'Arjun Sharma', priority: 'High', status: 'review', startDay: 6, duration: 6 },
+          { id: 't-4', projectId: 'idea-1', title: 'Connect MongoDB user progress', desc: 'Persist completed quizzes and streaks.', assignee: 'Tulja Verma', priority: 'Medium', status: 'todo', startDay: 11, duration: 5 },
+          { id: 't-5', projectId: 'idea-1', title: 'Record 2-min hackathon demo', desc: 'Walk through the Creation Graph end-to-end.', assignee: 'Sara Lin', priority: 'Low', status: 'todo', startDay: 16, duration: 4 },
+          { id: 't-6', projectId: 'idea-2', title: 'Schema for Users & Teams', desc: 'Finalize Mongoose references and indexes.', assignee: 'Neel Mukherjee', priority: 'High', status: 'done', startDay: 1, duration: 4 },
+          { id: 't-7', projectId: 'idea-2', title: 'TeamForge approval workflow', desc: 'Build Inbox approve/decline mutations.', assignee: 'Priya Patel', priority: 'Medium', status: 'done', startDay: 5, duration: 5 },
+          { id: 't-8', projectId: 'idea-2', title: 'Match Engine scoring UI', desc: 'Add circular SVG rings and filter slider.', assignee: 'Tulja Verma', priority: 'High', status: 'inprogress', startDay: 8, duration: 6 },
+          { id: 't-9', projectId: 'idea-2', title: 'Mobile drawer polish', desc: 'Verify touch targets at 375px width.', assignee: 'Priya Patel', priority: 'Low', status: 'todo', startDay: 14, duration: 4 }
+        ],
+        assignments: [
+          { id: 'as-1', title: 'Design a Sample Work Presentation', due: 'Dec 20, 2026 · 3:00 PM', progress: 57 },
+          { id: 'as-2', title: 'Build a Prototype for Your App Idea', due: 'Dec 22, 2026 · 5:00 PM', progress: 77 },
+          { id: 'as-3', title: 'Draft a Case Study for Completed Project', due: 'Dec 24, 2026 · 6:00 PM', progress: 80 }
+        ],
+        mentorSessions: [
+          { id: 'ms-1', mentorName: 'Arjun Sharma', topic: 'Architecture Review: Match Engine', date: 'Dec 18, 2026 · 4:00 PM', project: 'AI Study Assistant' },
+          { id: 'ms-2', mentorName: 'Elena Rostova', topic: 'Scaling Real-Time Telemetry', date: 'Dec 20, 2026 · 11:00 AM', project: 'EcoPulse Grid' }
+        ],
+        streakDays: 5,
+        attendedSessions: 12,
+        weeklyHours: [
+          { day: 'S', hrs: 3.5 }, { day: 'M', hrs: 5.2 }, { day: 'T', hrs: 7.4 },
+          { day: 'W', hrs: 4.8 }, { day: 'T', hrs: 6.5 }, { day: 'F', hrs: 8.1 }, { day: 'S', hrs: 6.0 }
+        ],
+        heatmap: generateHeatmapSeed(),
+        notifications: [
+          { id: 'n-1', text: 'David Okafor applied to join AI Study Assistant.', time: '2h ago', read: false, target: 'teams' },
+          { id: 'n-2', text: 'Priya Patel connected with you on Coorbit.', time: '4h ago', read: false, target: 'people' },
+          { id: 'n-3', text: 'Mentor session confirmed with Arjun Sharma.', time: '1d ago', read: true, target: 'mentors' }
+        ],
+        activities: [
+          { id: 'ac-1', text: 'Tulja Verma moved "Design onboarding & quiz UI" to Done', time: '35m ago', system: 'BuildSpace' },
+          { id: 'ac-2', text: 'David Okafor applied to AI Study Assistant', time: '2h ago', system: 'TeamForge' },
+          { id: 'ac-3', text: 'Maya Chen published "MediSync Triage" to Portfolio', time: '5h ago', system: 'Portfolio' },
+          { id: 'ac-4', text: 'Priya Patel booked a review session in MentorBridge', time: '1d ago', system: 'MentorBridge' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not load state from localStorage, using seed.', e);
+      }
+      const seed = getSeedState();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(s = state) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      } catch (e) {
+        console.warn('Failed to persist state.', e);
+      }
+    }
+
+    let state = loadState();
+    let currentView = 'home';
+
+    // View-local UI filter states
+    let ui = {
+      peopleSearch: '',
+      peopleDomain: 'All',
+      peopleSkills: [],
+      peopleVerify: 'All',
+      matchmakerOpen: true,
+      matchmakerChat: [
+        { role: 'bot', text: 'Hi! I am the Coorbit Smart Matchmaker. Try asking: <strong>"I need React and UI design"</strong> or <strong>"Find an AI mentor"</strong>.' }
+      ],
+      matchMode: 'creators', // creators | projects
+      matchWorkMode: 'Anywhere',
+      matchDomain: 'All',
+      matchMinScore: 40,
+      ideaSearch: '',
+      ideaType: 'All',
+      ideaStatus: 'All',
+      ideaLayout: 'grid',
+      selectedTeamId: state.teams[0]?.id || 'team-1',
+      teamTab: 'members', // members | inbox | projects
+      selectedProjectId: 'idea-1',
+      buildLayout: 'kanban', // kanban | gantt
+      draggedTaskId: null
+    };
+
+    /*************************************************************************
+     * CORE HELPERS: COMPATIBILITY ENGINE, ACTIVITY, NOTIFICATIONS, TOASTS
+     *************************************************************************/
+
+    function calculateMatchScore(targetSkills = [], targetLearning = []) {
+      const mySkills = state.currentUser.skills || [];
+      const myLearning = state.currentUser.learning || [];
+      if (!targetSkills.length) return 55;
+
+      // Overlap between target skills and what I'm learning (complementary!)
+      const complementaryHits = targetSkills.filter(s => myLearning.includes(s)).length;
+      // Overlap between what they want to learn and what I know
+      const teachHits = targetLearning.filter(s => mySkills.includes(s)).length;
+      // Shared skills for common ground
+      const sharedHits = targetSkills.filter(s => mySkills.includes(s)).length;
+
+      let score = 48 + complementaryHits * 14 + teachHits * 11 + sharedHits * 7;
+      return Math.min(98, Math.max(42, score));
+    }
+
+    function addActivity(text, system) {
+      state.activities.unshift({ id: 'ac-' + Date.now(), text, time: 'Just now', system });
+      state.activities = state.activities.slice(0, 15);
+    }
+
+    function addNotification(text, target = 'home') {
+      state.notifications.unshift({ id: 'n-' + Date.now(), text, time: 'Just now', read: false, target });
+      state.notifications = state.notifications.slice(0, 15);
+      updateHeaderBadges();
+    }
+
+    function bumpHeatmapToday(amount = 1) {
+      const today = todayISO();
+      let cell = state.heatmap.find(c => c.date === today);
+      if (!cell) {
+        cell = { date: today, count: 0 };
+        state.heatmap.push(cell);
+      }
+      cell.count = Math.min(6, cell.count + amount);
+    }
+
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const colors = {
+        success: 'bg-emerald-600/95 text-white border-emerald-400/40',
+        info: 'bg-indigo-600/95 text-white border-indigo-400/40',
+        warn: 'bg-amber-600/95 text-white border-amber-400/40'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium animate-fade-up ${colors[type] || colors.info}`;
+      el.innerHTML = `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>${message}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function svgRing(percent, size = 68, stroke = 6, color = '#6366F1') {
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+      const offset = circ - (percent / 100) * circ;
+      return `
+        <div class="relative inline-flex items-center justify-center shrink-0" style="width:${size}px;height:${size}px;">
+          <svg width="${size}" height="${size}" class="-rotate-90">
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="currentColor" stroke-opacity="0.14" stroke-width="${stroke}" />
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" class="ring-progress" />
+          </svg>
+          <span class="absolute font-display font-bold text-sm">${percent}%</span>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * NAVIGATION, THEME, GLOBAL SEARCH & NOTIFICATIONS
+     *************************************************************************/
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'Creation Graph', sub: 'Home Hub', color: 'text-cyan-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>` },
+      { id: 'people', label: 'People Discovery', sub: 'System 1', color: 'text-cyan-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>` },
+      { id: 'match', label: 'Match Engine', sub: 'System 2', color: 'text-indigo-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>` },
+      { id: 'ideas', label: 'IdeaSphere', sub: 'System 3', color: 'text-emerald-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>` },
+      { id: 'teams', label: 'TeamForge', sub: 'System 4', color: 'text-amber-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>` },
+      { id: 'buildspace', label: 'BuildSpace', sub: 'System 5', color: 'text-blue-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>` },
+      { id: 'mentors', label: 'MentorBridge', sub: 'System 6', color: 'text-emerald-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>` },
+      { id: 'portfolio', label: 'Coorbit Portfolio', sub: 'System 7', color: 'text-sky-400', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>` }
+    ];
+
+    function renderSidebar() {
+      const pendingApps = state.applications.filter(a => a.status === 'pending').length;
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentView === item.id;
+        return `
+          <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition ${active ? 'bg-gradient-to-r from-cyan-500/15 to-indigo-500/10 text-slate-900 dark:text-white border border-cyan-500/30 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-obsidian-surface hover:text-slate-900 dark:hover:text-slate-200 border border-transparent'}">
+            <svg class="w-5 h-5 shrink-0 ${active ? item.color : ''}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">${item.icon}</svg>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm leading-tight truncate">${item.label}</div>
+              <div class="text-[10px] opacity-65">${item.sub}</div>
+            </div>
+            ${item.id === 'teams' && pendingApps > 0 ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-slate-950">${pendingApps}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const u = state.currentUser;
+      document.getElementById('sidebar-user-avatar').textContent = initials(u.name);
+      document.getElementById('sidebar-user-name').textContent = u.name;
+      document.getElementById('sidebar-user-role').textContent = u.level;
+      document.getElementById('header-user-avatar').textContent = initials(u.name);
+      document.getElementById('header-user-name').textContent = u.name.split(' ')[0];
+    }
+
+    function updateHeaderBadges() {
+      const unread = state.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notif-badge');
+      if (unread > 0) {
+        badge.textContent = unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      const list = document.getElementById('notif-list');
+      if (!state.notifications.length) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">All caught up!</div>`;
+        return;
+      }
+      list.innerHTML = state.notifications.map(n => `
+        <button onclick="clickNotification('${n.id}','${n.target}')" class="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-obsidian-elevated transition ${!n.read ? 'bg-cyan-500/5' : ''}">
+          <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${!n.read ? 'bg-cyan-400' : 'bg-slate-400/40'}"></span>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs leading-snug ${!n.read ? 'font-semibold' : 'text-slate-500 dark:text-slate-400'}">${n.text}</div>
+            <div class="text-[10px] text-slate-400 mt-1">${n.time}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notif-dropdown').classList.toggle('hidden');
+    }
+
+    function clickNotification(id, target) {
+      const n = state.notifications.find(x => x.id === id);
+      if (n) n.read = true;
+      saveState();
+      updateHeaderBadges();
+      document.getElementById('notif-dropdown').classList.add('hidden');
+      navigate(target);
+    }
+
+    function markAllNotificationsRead() {
+      state.notifications.forEach(n => n.read = true);
+      saveState();
+      updateHeaderBadges();
+      showToast('All notifications marked read', 'info');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('global-search-results');
+      const query = q.trim().toLowerCase();
+      if (!query) {
+        box.classList.add('hidden');
+        return;
+      }
+      const peopleHits = state.creators.filter(c => c.name.toLowerCase().includes(query) || c.skills.some(s => s.toLowerCase().includes(query))).slice(0, 3);
+      const ideaHits = state.ideas.filter(i => i.title.toLowerCase().includes(query) || i.skills.some(s => s.toLowerCase().includes(query))).slice(0, 3);
+      if (!peopleHits.length && !ideaHits.length) {
+        box.innerHTML = `<div class="p-4 text-xs text-slate-400">No matches found for "${q}".</div>`;
+      } else {
+        box.innerHTML = `
+          ${peopleHits.length ? `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 dark:bg-obsidian-elevated">Creators</div>` : ''}
+          ${peopleHits.map(c => `<button onclick="navigate('people');openCreatorModal('${c.id}');hideSearch()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"><span>${c.name}</span><span class="text-[11px] text-cyan-400">${c.domain}</span></button>`).join('')}
+          ${ideaHits.length ? `<div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50 dark:bg-obsidian-elevated">Ideas & Projects</div>` : ''}
+          ${ideaHits.map(i => `<button onclick="navigate('ideas');openIdeaDetails('${i.id}');hideSearch()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"><span>${i.title}</span><span class="text-[11px] text-emerald-400">${i.status}</span></button>`).join('')}
+        `;
+      }
+      box.classList.remove('hidden');
+    }
+
+    function hideSearch() {
+      document.getElementById('global-search-results').classList.add('hidden');
+      document.getElementById('global-search-input').value = '';
+    }
+
+    function navigate(view) {
+      currentView = view;
+      toggleMobileSidebar(false);
+      renderSidebar();
+      renderMainView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /*************************************************************************
+     * MODAL SYSTEM
+     *************************************************************************/
+
+    function openModal(html, maxW = 'max-w-xl') {
+      const root = document.getElementById('modal-root');
+      const content = document.getElementById('modal-content');
+      content.className = `w-full ${maxW} max-h-[90vh] overflow-y-auto bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border rounded-2xl shadow-2xl animate-fade-up`;
+      content.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        document.getElementById('notif-dropdown').classList.add('hidden');
+        document.getElementById('global-search-results').classList.add('hidden');
+      }
+    });
+
+    /*************************************************************************
+     * RENDER DISPATCHER
+     *************************************************************************/
+
+    function renderMainView() {
+      const el = document.getElementById('main-view');
+      switch (currentView) {
+        case 'home': el.innerHTML = viewHome(); break;
+        case 'people': el.innerHTML = viewPeople(); break;
+        case 'match': el.innerHTML = viewMatchEngine(); break;
+        case 'ideas': el.innerHTML = viewIdeas(); break;
+        case 'teams': el.innerHTML = viewTeams(); break;
+        case 'buildspace': el.innerHTML = viewBuildSpace(); break;
+        case 'mentors': el.innerHTML = viewMentors(); break;
+        case 'portfolio': el.innerHTML = viewPortfolio(); break;
+        default: el.innerHTML = viewHome();
+      }
+    }
+
+    /*************************************************************************
+     * VIEW 0: HOME — CREATION GRAPH HUB
+     *************************************************************************/
+
+    function viewHome() {
+      const doneTasks = state.tasks.filter(t => t.status === 'done').length;
+      const pendingApps = state.applications.filter(a => a.status === 'pending').length;
+      return `
+        <div class="space-y-8 animate-fade-up">
+          <!-- Hero Banner -->
+          <section class="relative overflow-hidden rounded-3xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-6 sm:p-10 bg-grid-pattern">
+            <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/15 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Live Hackathon Ecosystem Demo · Creation-First Architecture
+              </div>
+              <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                Connect. Collaborate.<br/>
+                <span class="bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400 bg-clip-text text-transparent">Create. Grow. Launch.</span>
+              </h1>
+              <p class="mt-4 text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                Unlike traditional networking platforms focused only on profiles and chats, <strong>Coorbit</strong> turns connections into teams, ideas into executed products, and completed work into verifiable portfolios.
+              </p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <button onclick="openIdeaModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-cyan-500 hover:opacity-95 shadow-lg shadow-cyan-500/20 transition">+ Publish an Idea</button>
+                <button onclick="navigate('match')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 hover:opacity-90 transition">Find Matches</button>
+                <button onclick="navigate('buildspace')" class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-obsidian-elevated transition">Open BuildSpace</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Creation Graph Architecture Map -->
+          <section class="rounded-3xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div>
+                <h2 class="font-display text-xl font-bold">The Creation Graph — Interactive Architecture</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Every action ripples live across the ecosystem. Click any node to open its system.</p>
+              </div>
+              <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-indigo-300 border border-indigo-500/20 w-fit">Live Synced State</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2.5 max-w-4xl mx-auto">
+              <!-- PEOPLE -->
+              <button onclick="navigate('people')" class="w-full p-5 rounded-2xl border border-cyan-500/35 bg-cyan-500/5 hover:bg-cyan-500/10 hover:scale-[1.01] transition text-center group">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-cyan-500 dark:text-cyan-400 uppercase">People</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">${state.creators.length} Creators · ${state.connections.length} Connected</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Profiles · Skills · Interests · Goals</div>
+              </button>
+
+              <div class="text-slate-400 text-lg leading-none">⇅</div>
+
+              <!-- IDEAS + MATCH ENGINE -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+                <button onclick="navigate('ideas')" class="p-5 rounded-2xl border border-emerald-500/35 bg-emerald-500/5 hover:bg-emerald-500/10 hover:scale-[1.01] transition text-center">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-emerald-500 dark:text-emerald-400 uppercase">IdeaSphere</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">${state.ideas.length} Ideas</span>
+                  </div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Concepts · Interests · Upvotes</div>
+                </button>
+                <button onclick="navigate('match')" class="p-5 rounded-2xl border border-indigo-500/35 bg-indigo-500/5 hover:bg-indigo-500/10 hover:scale-[1.01] transition text-center">
+                  <div class="flex items-center justify-center gap-2">
+                    <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-indigo-500 dark:text-indigo-400 uppercase">Match Engine</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-500/20 text-indigo-600 dark:text-indigo-300">Live Scoring</span>
+                  </div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Compatibility · Recommendations</div>
+                </button>
+              </div>
+
+              <div class="text-slate-400 text-lg leading-none">↓</div>
+
+              <!-- TEAMFORGE -->
+              <button onclick="navigate('teams')" class="w-full p-5 rounded-2xl border border-amber-500/35 bg-amber-500/5 hover:bg-amber-500/10 hover:scale-[1.01] transition text-center">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-amber-500 dark:text-amber-400 uppercase">TeamForge</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300">${state.teams.length} Teams · ${pendingApps} Pending</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Team Formation · Roles · Membership</div>
+              </button>
+
+              <div class="text-slate-400 text-lg leading-none">↓</div>
+
+              <!-- BUILDSPACE -->
+              <button onclick="navigate('buildspace')" class="w-full p-5 rounded-2xl border border-blue-500/35 bg-blue-500/5 hover:bg-blue-500/10 hover:scale-[1.01] transition text-center">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-blue-500 dark:text-blue-400 uppercase">BuildSpace</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-blue-500/20 text-blue-600 dark:text-blue-300">${state.tasks.length} Tasks · ${doneTasks} Done</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Projects · Kanban · Timeline Execution</div>
+              </button>
+
+              <div class="text-slate-400 text-lg leading-none">↓</div>
+
+              <!-- PORTFOLIO -->
+              <button onclick="navigate('portfolio')" class="w-full p-5 rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-blue-500/5 to-emerald-500/5 hover:from-blue-500/10 hover:to-emerald-500/10 hover:scale-[1.01] transition text-center">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="font-display font-extrabold text-sm sm:text-base tracking-widest text-emerald-500 dark:text-emerald-400 uppercase">Coorbit Portfolio</span>
+                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">Verifiable Showcase</span>
+                </div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Achievements · Contributions · Heatmap · Results</div>
+              </button>
+
+              <!-- MENTORBRIDGE SPANNING BAR -->
+              <button onclick="navigate('mentors')" class="w-full mt-2 px-4 py-3 rounded-xl border border-dashed border-cyan-500/40 bg-slate-100/70 dark:bg-obsidian-elevated hover:border-cyan-400 transition text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">
+                <span class="text-cyan-500 dark:text-cyan-400 font-bold">MentorBridge</span> supports creators and teams throughout this ecosystem (${state.mentorSessions.length} upcoming sessions) →
+              </button>
+            </div>
+          </section>
+
+          <!-- Ecosystem Pulse Strip -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+              <h3 class="font-display font-bold text-base mb-4">Recent Ecosystem Activity</h3>
+              <div class="space-y-3">
+                ${state.activities.slice(0, 5).map(a => `
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-100 dark:border-slate-800/60">
+                    <div class="text-xs sm:text-sm">${a.text}</div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-300">${a.system}</span>
+                      <span class="text-[11px] text-slate-400">${a.time}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base mb-2">Live Hackathon Judge Tip</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Click <strong>"Edit My Skills"</strong> in the top header to toggle skills on/off, then check the <strong>Match Engine</strong> rings recalculate in real time. Next, move a task to <strong>Done</strong> in BuildSpace and watch the <strong>Portfolio Heatmap</strong> light up!
+                </p>
+              </div>
+              <button onclick="openProfileModal()" class="mt-4 w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition">Customize My Skills →</button>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * VIEW 1: PEOPLE DISCOVERY + SMART MATCHMAKER ASSISTANT
+     *************************************************************************/
+
+    function viewPeople() {
+      const filtered = state.creators.filter(c => {
+        const q = ui.peopleSearch.toLowerCase();
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.bio.toLowerCase().includes(q) || c.skills.some(s => s.toLowerCase().includes(q));
+        const matchD = ui.peopleDomain === 'All' || c.domain === ui.peopleDomain;
+        const matchS = ui.peopleSkills.length === 0 || ui.peopleSkills.every(s => c.skills.includes(s));
+        const matchV = ui.peopleVerify === 'All' || c.verification === ui.peopleVerify;
+        return matchQ && matchD && matchS && matchV;
+      });
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold">People Discovery</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Discover compatible builders, designers, and verified mentors.</p>
+            </div>
+            <button onclick="ui.matchmakerOpen=!ui.matchmakerOpen;renderMainView()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition w-fit">
+              ${ui.matchmakerOpen ? 'Hide' : 'Open'} Smart Matchmaker
+            </button>
+          </div>
+
+          <div class="flex flex-col xl:flex-row gap-5">
+            <!-- Left Filter Panel -->
+            <aside class="xl:w-60 shrink-0 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4 space-y-5 h-fit">
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Search Directory</label>
+                <input type="text" value="${ui.peopleSearch}" oninput="ui.peopleSearch=this.value;renderMainView()" placeholder="Name, skill, interest..." class="mt-2 w-full px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/40" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Specialty Domain</label>
+                <div class="mt-2 space-y-1.5">
+                  ${ALL_DOMAINS.map(d => `
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="radio" name="p-domain" value="${d}" ${ui.peopleDomain === d ? 'checked' : ''} onchange="ui.peopleDomain='${d}';renderMainView()" class="accent-cyan-500" />
+                      <span>${d}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Skills</label>
+                <div class="mt-2 space-y-1.5 max-h-44 overflow-y-auto">
+                  ${ALL_SKILLS.slice(0, 8).map(s => `
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="checkbox" ${ui.peopleSkills.includes(s) ? 'checked' : ''} onchange="togglePeopleSkill('${s}')" class="accent-emerald-500 rounded" />
+                      <span>${s}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Verification</label>
+                <select onchange="ui.peopleVerify=this.value;renderMainView()" class="mt-2 w-full px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                  <option ${ui.peopleVerify === 'All' ? 'selected' : ''}>All</option>
+                  <option ${ui.peopleVerify === 'Verified Mentor' ? 'selected' : ''}>Verified Mentor</option>
+                  <option ${ui.peopleVerify === 'Industry Certified' ? 'selected' : ''}>Industry Certified</option>
+                  <option ${ui.peopleVerify === 'Top Builder' ? 'selected' : ''}>Top Builder</option>
+                </select>
+              </div>
+            </aside>
+
+            <!-- Center Creators Grid -->
+            <div class="flex-1 min-w-0">
+              ${!filtered.length ? `<div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-12 text-center text-sm text-slate-400">No creators match your filters. Try clearing a skill filter.</div>` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${filtered.map(c => {
+                  const connected = state.connections.includes(c.id);
+                  const score = calculateMatchScore(c.skills, c.learning);
+                  return `
+                    <article class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 flex flex-col justify-between hover:border-cyan-500/40 transition">
+                      <div>
+                        <div class="flex items-start justify-between gap-3">
+                          <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-full bg-gradient-to-br ${c.avatarGrad} flex items-center justify-center text-white font-bold text-sm shrink-0">${initials(c.name)}</div>
+                            <div class="min-w-0">
+                              <h3 class="font-display font-bold text-base truncate">${c.name}</h3>
+                              <div class="text-[10px] font-bold tracking-wider text-amber-500 dark:text-amber-400">${c.level}</div>
+                            </div>
+                          </div>
+                          <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">${c.verification}</span>
+                        </div>
+                        <p class="mt-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">"${c.bio}"</p>
+                        <div class="mt-4">
+                          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Can Contribute</div>
+                          <div class="flex flex-wrap gap-1.5">
+                            ${c.skills.map(s => `<span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border border-cyan-500/20">${s}</span>`).join('')}
+                          </div>
+                        </div>
+                        <div class="mt-3">
+                          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Looking For / Learning</div>
+                          <div class="flex flex-wrap gap-1.5">
+                            ${c.learning.map(s => `<span class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">${s}</span>`).join('')}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-indigo-500 dark:text-indigo-400">${score}% Match</span>
+                        <div class="flex items-center gap-2">
+                          <button onclick="openCreatorModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-obsidian-elevated">Profile</button>
+                          <button onclick="toggleConnect('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${connected ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30' : 'bg-cyan-500 text-slate-950 hover:bg-cyan-400'}">${connected ? 'Connected ✓' : 'Connect'}</button>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>`}
+            </div>
+
+            <!-- Right Smart Matchmaker Drawer -->
+            ${ui.matchmakerOpen ? `
+              <aside class="xl:w-80 shrink-0 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border flex flex-col max-h-[600px]">
+                <div class="px-4 py-3 border-b border-slate-200 dark:border-obsidian-border flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                    <span class="font-display font-bold text-sm">Smart Matchmaker</span>
+                  </div>
+                  <button onclick="ui.matchmakerOpen=false;renderMainView()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+                </div>
+                <div id="matchmaker-log" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+                  ${ui.matchmakerChat.map(m => `
+                    <div class="p-3 rounded-xl leading-relaxed ${m.role === 'user' ? 'bg-indigo-500 text-white ml-6' : 'bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/70 mr-3'}">${m.text}</div>
+                  `).join('')}
+                </div>
+                <form onsubmit="submitMatchmaker(event)" class="p-3 border-t border-slate-200 dark:border-obsidian-border flex gap-2">
+                  <input id="matchmaker-input" type="text" placeholder="Ask for React, AI mentor..." class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                  <button type="submit" class="px-3 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shrink-0">→</button>
+                </form>
+              </aside>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePeopleSkill(skill) {
+      if (ui.peopleSkills.includes(skill)) ui.peopleSkills = ui.peopleSkills.filter(s => s !== skill);
+      else ui.peopleSkills.push(skill);
+      renderMainView();
+    }
+
+    function toggleConnect(creatorId) {
+      const c = state.creators.find(x => x.id === creatorId);
+      if (!c) return;
+      if (state.connections.includes(creatorId)) {
+        state.connections = state.connections.filter(id => id !== creatorId);
+        showToast(`Disconnected from ${c.name}`, 'info');
+      } else {
+        state.connections.push(creatorId);
+        addNotification(`You connected with ${c.name}.`, 'people');
+        addActivity(`${state.currentUser.name} connected with ${c.name}`, 'People');
+        bumpHeatmapToday(1);
+        showToast(`Connected with ${c.name}!`);
+      }
+      saveState();
+      renderMainView();
+    }
+
+    function submitMatchmaker(e) {
+      e.preventDefault();
+      const input = document.getElementById('matchmaker-input');
+      const q = input.value.trim();
+      if (!q) return;
+      ui.matchmakerChat.push({ role: 'user', text: q });
+      const lower = q.toLowerCase();
+      const keywords = ['react', 'python', 'node', 'machine learning', 'ai', 'ml', 'figma', 'design', 'ui', 'ux', 'mongodb', 'docker', 'product', 'data', 'mentor', 'hardware', 'iot'];
+      const hits = keywords.filter(k => lower.includes(k));
+      const ranked = state.creators.map(c => {
+        let pts = 0;
+        const hay = `${c.bio} ${c.domain} ${c.verification} ${c.skills.join(' ')}`.toLowerCase();
+        hits.forEach(k => { if (hay.includes(k)) pts += 25; });
+        if (lower.includes('mentor') && c.verification === 'Verified Mentor') pts += 30;
+        return { c, pts };
+      }).filter(x => x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 2);
+
+      if (ranked.length) {
+        const html = `<div class="font-semibold mb-1.5 text-cyan-400">Top Matches Found:</div>` + ranked.map(r => `
+          <div class="mt-2 p-2 rounded-lg bg-white/60 dark:bg-obsidian-surface border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div><div class="font-bold">${r.c.name}</div><div class="text-[10px] opacity-70">${r.c.skills.slice(0,3).join(' · ')}</div></div>
+            <button onclick="openCreatorModal('${r.c.id}')" class="px-2 py-1 rounded bg-cyan-500/15 text-cyan-500 font-bold text-[10px]">View</button>
+          </div>
+        `).join('');
+        ui.matchmakerChat.push({ role: 'bot', text: html });
+      } else {
+        ui.matchmakerChat.push({ role: 'bot', text: 'I could not find an exact skill keyword. Try asking for <strong>React</strong>, <strong>Python</strong>, <strong>Figma</strong>, or <strong>AI mentor</strong>.' });
+      }
+      renderMainView();
+      setTimeout(() => {
+        const log = document.getElementById('matchmaker-log');
+        if (log) log.scrollTop = log.scrollHeight;
+      }, 30);
+    }
+
+    function openCreatorModal(id) {
+      const c = state.creators.find(x => x.id === id);
+      if (!c) return;
+      const connected = state.connections.includes(c.id);
+      const score = calculateMatchScore(c.skills, c.learning);
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${c.avatarGrad} flex items-center justify-center text-white font-bold text-lg">${initials(c.name)}</div>
+              <div>
+                <h2 class="font-display text-xl font-bold">${c.name}</h2>
+                <div class="text-xs text-slate-500 dark:text-slate-400">${c.level} · ${c.domain} · ${c.yoe} YoE</div>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <p class="mt-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.bio}</p>
+          <div class="mt-5 p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-indigo-400">Live Compatibility Score</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Based on your current skills & learning goals</div>
+            </div>
+            ${svgRing(score, 58, 5, '#6366F1')}
+          </div>
+          <div class="mt-5 flex flex-wrap gap-2 justify-end">
+            <button onclick="inviteCreatorToTeam('${c.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold border border-amber-500/40 text-amber-500 hover:bg-amber-500/10">Invite to Team</button>
+            <button onclick="toggleConnect('${c.id}');closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 hover:bg-cyan-400">${connected ? 'Connected ✓' : 'Connect Now'}</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function inviteCreatorToTeam(creatorId) {
+      const c = state.creators.find(x => x.id === creatorId);
+      const team = state.teams[0];
+      if (!c || !team) return;
+      if (team.members.some(m => m.userId === c.id)) {
+        showToast(`${c.name} is already in ${team.name}`, 'info');
+      } else {
+        team.members.push({ userId: c.id, name: c.name, role: 'Developer', assignedProject: 'AI Study Assistant' });
+        addActivity(`${c.name} was invited to ${team.name}`, 'TeamForge');
+        addNotification(`${c.name} joined ${team.name}.`, 'teams');
+        saveState();
+        showToast(`Invited ${c.name} to ${team.name}!`);
+      }
+      closeModal();
+    }
+
+    /*************************************************************************
+     * VIEW 2: MATCH ENGINE
+     *************************************************************************/
+
+    function viewMatchEngine() {
+      const items = ui.matchMode === 'creators'
+        ? state.creators
+            .filter(c => ui.matchWorkMode === 'Anywhere' || c.mode === ui.matchWorkMode)
+            .filter(c => ui.matchDomain === 'All' || c.domain === ui.matchDomain)
+            .map(c => ({ id: c.id, title: c.name, subtitle: `${c.domain} · ${c.mode}`, skills: c.skills, score: calculateMatchScore(c.skills, c.learning), grad: c.avatarGrad, type: 'creator' }))
+            .filter(x => x.score >= ui.matchMinScore)
+            .sort((a, b) => b.score - a.score)
+        : state.ideas
+            .map(i => ({ id: i.id, title: i.title, subtitle: `${i.category} · ${i.status}`, skills: i.skills, score: calculateMatchScore(i.skills, []), grad: 'from-violet-600 to-cyan-500', type: 'project' }))
+            .filter(x => x.score >= ui.matchMinScore)
+            .sort((a, b) => b.score - a.score);
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold">Match Engine</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Dynamic compatibility scoring based on skill complementarity and goals.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex p-1 rounded-xl bg-slate-200/80 dark:bg-obsidian-surface border border-slate-300 dark:border-obsidian-border">
+                <button onclick="ui.matchMode='creators';renderMainView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${ui.matchMode === 'creators' ? 'bg-indigo-600 text-white' : 'text-slate-500'}">Match Creators</button>
+                <button onclick="ui.matchMode='projects';renderMainView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${ui.matchMode === 'projects' ? 'bg-indigo-600 text-white' : 'text-slate-500'}">Match Projects</button>
+              </div>
+              <button onclick="openProfileModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-500/30">Edit My Skills</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col lg:flex-row gap-5">
+            <!-- Filters -->
+            <aside class="lg:w-64 shrink-0 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 space-y-5 h-fit">
+              <div>
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Collaboration Mode</label>
+                <div class="mt-2 space-y-1.5">
+                  ${['Anywhere', 'Remote', 'Hybrid'].map(m => `
+                    <label class="flex items-center gap-2 text-xs cursor-pointer">
+                      <input type="radio" name="mm-mode" ${ui.matchWorkMode === m ? 'checked' : ''} onchange="ui.matchWorkMode='${m}';renderMainView()" class="accent-indigo-500" />
+                      <span>${m}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Domain</label>
+                <select onchange="ui.matchDomain=this.value;renderMainView()" class="mt-2 w-full px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                  ${ALL_DOMAINS.map(d => `<option ${ui.matchDomain === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-2">
+                  <span class="text-slate-400 uppercase tracking-wider">Min Score</span>
+                  <span class="text-indigo-400">${ui.matchMinScore}%</span>
+                </div>
+                <input type="range" min="30" max="90" value="${ui.matchMinScore}" oninput="ui.matchMinScore=Number(this.value);renderMainView()" class="w-full accent-indigo-500" />
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400">
+                <strong class="text-slate-700 dark:text-slate-200">Your Active Skills:</strong><br/>
+                ${state.currentUser.skills.join(', ')}
+              </div>
+            </aside>
+
+            <!-- Cards -->
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${items.map(item => {
+                const ringColor = item.score >= 80 ? '#10B981' : item.score >= 65 ? '#6366F1' : '#F59E0B';
+                return `
+                  <article class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 flex flex-col justify-between hover:border-indigo-500/40 transition">
+                    <div>
+                      <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br ${item.grad} flex items-center justify-center text-white font-bold text-xs shrink-0">${initials(item.title)}</div>
+                        <div class="min-w-0">
+                          <h3 class="font-display font-bold text-sm truncate">${item.title}</h3>
+                          <div class="text-[11px] text-slate-400 truncate">${item.subtitle}</div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-4 mb-4">
+                        ${svgRing(item.score, 72, 7, ringColor)}
+                        <div class="flex-1 space-y-2 min-w-0">
+                          ${item.skills.slice(0, 3).map((s, idx) => {
+                            const align = Math.max(45, item.score - idx * 8);
+                            return `
+                              <div>
+                                <div class="flex justify-between text-[10px] mb-0.5"><span class="truncate font-medium">${s}</span><span class="text-slate-400">${align}%</span></div>
+                                <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${align}%;background:${ringColor}"></div></div>
+                              </div>
+                            `;
+                          }).join('')}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                      ${item.type === 'creator' ? `
+                        <button onclick="toggleConnect('${item.id}')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">${state.connections.includes(item.id) ? 'Connected ✓' : 'Connect'}</button>
+                        <button onclick="openCreatorModal('${item.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">Details</button>
+                      ` : `
+                        <button onclick="applyToIdea('${item.id}')" class="flex-1 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Apply to Join</button>
+                        <button onclick="openIdeaDetails('${item.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">View</button>
+                      `}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * VIEW 3: IDEASPHERE
+     *************************************************************************/
+
+    function viewIdeas() {
+      const activeCount = state.ideas.filter(i => i.status === 'active').length;
+      const recruitCount = state.ideas.filter(i => i.status === 'recruiting').length;
+      const doneCount = state.ideas.filter(i => i.status === 'completed').length;
+
+      const list = state.ideas.filter(i => {
+        const q = ui.ideaSearch.toLowerCase();
+        const mq = !q || i.title.toLowerCase().includes(q) || i.summary.toLowerCase().includes(q);
+        const mt = ui.ideaType === 'All' || i.category === ui.ideaType;
+        const ms = ui.ideaStatus === 'All' || i.status === ui.ideaStatus;
+        return mq && mt && ms;
+      });
+
+      const statusBadge = {
+        recruiting: 'bg-cyan-500/20 text-cyan-200 border-cyan-400/30',
+        active: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30',
+        completed: 'bg-indigo-500/20 text-indigo-200 border-indigo-400/30'
+      };
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold">IdeaSphere</h1>
+              <div class="flex gap-2 mt-2">
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">Active: <strong>${activeCount}</strong></span>
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">Recruiting: <strong>${recruitCount}</strong></span>
+                <span class="px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">Completed: <strong>${doneCount}</strong></span>
+              </div>
+            </div>
+            <button onclick="openIdeaModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-cyan-500 hover:opacity-95 shadow-lg shadow-cyan-500/20 transition w-fit">+ Create New Idea</button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center gap-3 p-3 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">
+            <input type="text" value="${ui.ideaSearch}" oninput="ui.ideaSearch=this.value;renderMainView()" placeholder="Search ideas..." class="flex-1 min-w-[180px] px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700 focus:outline-none" />
+            <select onchange="ui.ideaType=this.value;renderMainView()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+              ${['All', 'Web App', 'AI Tool', 'Platform', 'Hardware'].map(t => `<option ${ui.ideaType === t ? 'selected' : ''}>${t}</option>`).join('')}
+            </select>
+            <select onchange="ui.ideaStatus=this.value;renderMainView()" class="px-3 py-2 text-xs rounded-lg bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+              ${['All', 'recruiting', 'active', 'completed'].map(s => `<option ${ui.ideaStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+            <div class="inline-flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-700">
+              <button onclick="ui.ideaLayout='grid';renderMainView()" class="px-3 py-1.5 text-xs font-semibold ${ui.ideaLayout === 'grid' ? 'bg-cyan-500 text-slate-950' : 'bg-transparent'}">Grid</button>
+              <button onclick="ui.ideaLayout='list';renderMainView()" class="px-3 py-1.5 text-xs font-semibold ${ui.ideaLayout === 'list' ? 'bg-cyan-500 text-slate-950' : 'bg-transparent'}">List</button>
+            </div>
+          </div>
+
+          <!-- Cards -->
+          <div class="${ui.ideaLayout === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5' : 'space-y-4'}">
+            ${list.map(i => `
+              <article class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border overflow-hidden flex flex-col justify-between hover:border-cyan-500/40 transition">
+                <div>
+                  <div class="h-24 p-4 bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-500 flex items-start justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border backdrop-blur-sm ${statusBadge[i.status] || ''}">● ${i.status}</span>
+                    <button onclick="toggleUpvote('${i.id}')" class="px-2.5 py-1 rounded-full text-xs font-bold bg-black/30 hover:bg-black/45 text-white backdrop-blur-sm transition">▲ ${i.upvotes}${i.upvoted ? ' ✓' : ''}</button>
+                  </div>
+                  <div class="p-5">
+                    <h3 class="font-display font-bold text-lg leading-snug">${i.title}</h3>
+                    <div class="text-[11px] font-semibold text-cyan-500 dark:text-cyan-400 mt-0.5">${i.category}</div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 mt-2.5 leading-relaxed">${i.summary}</p>
+                    <div class="flex flex-wrap gap-1.5 mt-3">
+                      ${i.skills.map(s => `<span class="px-2 py-0.5 text-[10px] font-semibold rounded-md bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">${s}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+                <div class="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex -space-x-2">
+                    ${i.memberIds.slice(0, 4).map(mid => `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 border-2 border-white dark:border-obsidian-surface flex items-center justify-center text-[9px] font-bold text-white">${initials(mid === 'u-me' ? state.currentUser.name : (state.creators.find(c => c.id === mid)?.name || 'C'))}</div>`).join('')}
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="openIdeaDetails('${i.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Details</button>
+                    <button onclick="applyToIdea('${i.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/25">Join</button>
+                    ${!i.promotedToBuildSpace
+                      ? `<button onclick="promoteToBuildSpace('${i.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-500">Launch Project</button>`
+                      : `<button onclick="ui.selectedProjectId='${i.id}';navigate('buildspace')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">BuildSpace →</button>`
+                    }
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleUpvote(id) {
+      const i = state.ideas.find(x => x.id === id);
+      if (!i) return;
+      i.upvoted = !i.upvoted;
+      i.upvotes += i.upvoted ? 1 : -1;
+      saveState();
+      renderMainView();
+    }
+
+    function applyToIdea(id) {
+      const i = state.ideas.find(x => x.id === id);
+      if (!i) return;
+      const already = state.applications.find(a => a.ideaId === id && a.applicantId === state.currentUser.id && a.status === 'pending');
+      if (already) {
+        showToast('Your application is already pending in TeamForge!', 'info');
+        return;
+      }
+      state.applications.unshift({
+        id: 'app-' + Date.now(),
+        ideaId: i.id,
+        ideaTitle: i.title,
+        teamId: i.teamId || state.teams[0].id,
+        applicantId: state.currentUser.id,
+        applicantName: state.currentUser.name,
+        role: i.rolesNeeded[0] || 'Contributor',
+        message: `Excited to contribute ${state.currentUser.skills.slice(0, 2).join(' & ')} to ${i.title}.`,
+        status: 'pending',
+        createdAt: 'Just now'
+      });
+      addActivity(`${state.currentUser.name} applied to join "${i.title}"`, 'TeamForge');
+      addNotification(`New application created for ${i.title}.`, 'teams');
+      saveState();
+      renderSidebar();
+      showToast(`Applied to ${i.title}! Check TeamForge Inbox.`);
+    }
+
+    function promoteToBuildSpace(ideaId) {
+      const i = state.ideas.find(x => x.id === ideaId);
+      if (!i) return;
+      i.promotedToBuildSpace = true;
+      i.status = 'active';
+      // Ensure starter task exists in BuildSpace
+      if (!state.tasks.some(t => t.projectId === ideaId)) {
+        state.tasks.push({
+          id: 't-' + Date.now(),
+          projectId: ideaId,
+          title: `Kickoff MVP architecture for ${i.title}`,
+          desc: 'Scope core hackathon demo features and assign roles.',
+          assignee: state.currentUser.name,
+          priority: 'High',
+          status: 'todo',
+          startDay: 1,
+          duration: 5
+        });
+      }
+      addActivity(`Promoted "${i.title}" into BuildSpace`, 'BuildSpace');
+      addNotification(`${i.title} launched in BuildSpace!`, 'buildspace');
+      bumpHeatmapToday(1);
+      saveState();
+      ui.selectedProjectId = ideaId;
+      showToast(`Launched "${i.title}" into BuildSpace!`);
+      navigate('buildspace');
+    }
+
+    function openIdeaDetails(id) {
+      const i = state.ideas.find(x => x.id === id);
+      if (!i) return;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-emerald-400">${i.category} · ${i.status}</span>
+              <h2 class="font-display text-2xl font-extrabold mt-0.5">${i.title}</h2>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${i.summary}</p>
+          <div class="mt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Skills Needed</div>
+            <div class="flex flex-wrap gap-1.5">${i.skills.map(s => `<span class="px-2.5 py-1 text-xs rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">${s}</span>`).join('')}</div>
+          </div>
+          <div class="mt-6 flex flex-wrap justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <button onclick="deleteIdea('${i.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">Delete Idea</button>
+            <div class="flex gap-2">
+              <button onclick="applyToIdea('${i.id}');closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Apply to Join</button>
+              <button onclick="promoteToBuildSpace('${i.id}');closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Launch in BuildSpace</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteIdea(id) {
+      state.ideas = state.ideas.filter(i => i.id !== id);
+      saveState();
+      closeModal();
+      showToast('Idea removed', 'info');
+      renderMainView();
+    }
+
+    function openIdeaModal() {
+      openModal(`
+        <form onsubmit="submitNewIdea(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold">Publish New Idea</h2>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Idea Title</label>
+            <input name="title" required placeholder="e.g., Smart Campus Shuttle Tracker" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold">Category</label>
+              <select name="category" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                <option>Web App</option><option>AI Tool</option><option>Platform</option><option>Hardware</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Status</label>
+              <select name="status" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                <option value="recruiting">recruiting</option><option value="active">active</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Summary</label>
+            <textarea name="summary" required rows="3" placeholder="What problem does it solve?" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Required Skills (comma-separated)</label>
+            <input name="skills" value="React, Python, Figma" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-cyan-500">Publish Idea</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewIdea(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const idea = {
+        id: 'idea-' + Date.now(),
+        title: fd.get('title').trim(),
+        category: fd.get('category'),
+        status: fd.get('status'),
+        summary: fd.get('summary').trim(),
+        rolesNeeded: ['Developer', 'Designer'],
+        skills: fd.get('skills').split(',').map(s => s.trim()).filter(Boolean),
+        ownerId: state.currentUser.id,
+        memberIds: [state.currentUser.id],
+        upvotes: 1,
+        upvoted: true,
+        teamId: null,
+        promotedToBuildSpace: false
+      };
+      state.ideas.unshift(idea);
+      addActivity(`${state.currentUser.name} published new idea "${idea.title}"`, 'IdeaSphere');
+      addNotification(`Idea "${idea.title}" is now live in IdeaSphere!`, 'ideas');
+      bumpHeatmapToday(1);
+      saveState();
+      closeModal();
+      showToast(`Published "${idea.title}"!`);
+      navigate('ideas');
+    }
+
+    /*************************************************************************
+     * VIEW 4: TEAMFORGE
+     *************************************************************************/
+
+    function viewTeams() {
+      const team = state.teams.find(t => t.id === ui.selectedTeamId) || state.teams[0];
+      const pendingApps = state.applications.filter(a => a.status === 'pending');
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold">TeamForge Workspace</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Turn individual creators into organized, role-driven teams.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="ui.selectedTeamId=this.value;renderMainView()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">
+                ${state.teams.map(t => `<option value="${t.id}" ${t.id === team.id ? 'selected' : ''}>${t.name}</option>`).join('')}
+              </select>
+              <button onclick="openCreateTeamModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition">+ Create Team</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 space-y-5">
+              <!-- Tabs -->
+              <div class="flex gap-2 border-b border-slate-200 dark:border-obsidian-border pb-2">
+                <button onclick="ui.teamTab='members';renderMainView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.teamTab === 'members' ? 'bg-amber-500/15 text-amber-500' : 'text-slate-500'}">Members (${team.members.length})</button>
+                <button onclick="ui.teamTab='inbox';renderMainView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${ui.teamTab === 'inbox' ? 'bg-amber-500/15 text-amber-500' : 'text-slate-500'}">
+                  Applications Inbox ${pendingApps.length ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-slate-950 font-bold">${pendingApps.length}</span>` : ''}
+                </button>
+                <button onclick="ui.teamTab='projects';renderMainView()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${ui.teamTab === 'projects' ? 'bg-amber-500/15 text-amber-500' : 'text-slate-500'}">Active Projects</button>
+              </div>
+
+              ${ui.teamTab === 'members' ? `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${team.members.map((m, idx) => `
+                    <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-indigo-500 flex items-center justify-center text-white font-bold text-xs shrink-0">${initials(m.name)}</div>
+                          <div class="min-w-0">
+                            <div class="font-display font-bold text-sm truncate">${m.name}</div>
+                            <div class="text-[11px] text-slate-400 truncate">${m.assignedProject}</div>
+                          </div>
+                        </div>
+                        <select onchange="updateMemberRole('${team.id}',${idx},this.value)" class="px-2 py-1 text-[10px] font-bold rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/30">
+                          ${['Owner', 'Admin', 'Developer', 'Designer', 'Mentor', 'Viewer'].map(r => `<option ${m.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                        </select>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${ui.teamTab === 'inbox' ? `
+                <div class="space-y-3">
+                  ${!pendingApps.length ? `<div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-10 text-center text-sm text-slate-400">No pending applications.</div>` : pendingApps.map(a => `
+                    <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div>
+                        <div class="font-display font-bold text-sm">${a.applicantName} <span class="text-xs font-normal text-slate-400">→ ${a.ideaTitle}</span></div>
+                        <div class="text-[11px] text-amber-500 font-semibold mt-0.5">Role: ${a.role} · ${a.createdAt}</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-300 mt-1">${a.message}</p>
+                      </div>
+                      <div class="flex gap-2 shrink-0">
+                        <button onclick="resolveApplication('${a.id}','approve')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400">Approve</button>
+                        <button onclick="resolveApplication('${a.id}','decline')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-rose-500/10 hover:text-rose-400">Decline</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${ui.teamTab === 'projects' ? `
+                <div class="space-y-3">
+                  ${team.projectIds.map(pid => {
+                    const p = state.ideas.find(i => i.id === pid);
+                    if (!p) return '';
+                    const pTasks = state.tasks.filter(t => t.projectId === pid);
+                    const done = pTasks.filter(t => t.status === 'done').length;
+                    const pct = pTasks.length ? Math.round((done / pTasks.length) * 100) : 0;
+                    return `
+                      <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+                        <div class="flex items-center justify-between mb-2">
+                          <div>
+                            <div class="font-display font-bold text-base">${p.title}</div>
+                            <div class="text-[11px] text-slate-400">${done}/${pTasks.length} BuildSpace tasks completed</div>
+                          </div>
+                          <button onclick="ui.selectedProjectId='${pid}';navigate('buildspace')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">Open Board →</button>
+                        </div>
+                        <div class="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mt-3">
+                          <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-right text-[11px] font-bold text-emerald-400 mt-1">${pct}% Complete</div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Right Activity Timeline -->
+            <aside class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 h-fit">
+              <h3 class="font-display font-bold text-sm mb-4">Recent Team Activity</h3>
+              <div class="space-y-3">
+                ${state.activities.slice(0, 6).map(a => `
+                  <div class="flex gap-3 text-xs">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                    <div>
+                      <div class="leading-snug">${a.text}</div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">${a.time} · ${a.system}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateMemberRole(teamId, idx, newRole) {
+      const team = state.teams.find(t => t.id === teamId);
+      if (!team) return;
+      team.members[idx].role = newRole;
+      saveState();
+      showToast(`Updated role to ${newRole}`, 'info');
+    }
+
+    function resolveApplication(appId, decision) {
+      const app = state.applications.find(a => a.id === appId);
+      if (!app) return;
+      app.status = decision === 'approve' ? 'approved' : 'declined';
+      if (decision === 'approve') {
+        const team = state.teams.find(t => t.id === app.teamId) || state.teams[0];
+        if (!team.members.some(m => m.userId === app.applicantId)) {
+          team.members.push({ userId: app.applicantId, name: app.applicantName, role: app.role || 'Developer', assignedProject: app.ideaTitle });
+        }
+        addActivity(`Approved ${app.applicantName} into ${team.name}`, 'TeamForge');
+        addNotification(`${app.applicantName} joined ${team.name}!`, 'teams');
+        showToast(`Approved ${app.applicantName} into ${team.name}!`);
+      } else {
+        showToast(`Declined ${app.applicantName}'s application`, 'info');
+      }
+      saveState();
+      renderSidebar();
+      renderMainView();
+    }
+
+    function openCreateTeamModal() {
+      openModal(`
+        <form onsubmit="submitNewTeam(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold">Create New Team</h2>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Team Name</label>
+            <input name="name" required placeholder="e.g., Quantum Hackers" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Mission / Description</label>
+            <textarea name="desc" rows="2" placeholder="What will this team build?" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950">Create Team</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewTeam(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const t = {
+        id: 'team-' + Date.now(),
+        name: fd.get('name').trim(),
+        description: fd.get('desc').trim(),
+        members: [{ userId: state.currentUser.id, name: state.currentUser.name, role: 'Owner', assignedProject: 'General' }],
+        projectIds: []
+      };
+      state.teams.push(t);
+      ui.selectedTeamId = t.id;
+      addActivity(`Created team "${t.name}"`, 'TeamForge');
+      saveState();
+      closeModal();
+      showToast(`Team "${t.name}" created!`);
+      renderMainView();
+    }
+
+    /*************************************************************************
+     * VIEW 5: BUILDSPACE (KANBAN + TIMELINE/GANTT)
+     *************************************************************************/
+
+    const KANBAN_COLS = [
+      { id: 'todo', label: 'To Do', accent: 'text-slate-400' },
+      { id: 'inprogress', label: 'In Progress', accent: 'text-blue-400' },
+      { id: 'review', label: 'Review', accent: 'text-amber-400' },
+      { id: 'done', label: 'Done', accent: 'text-emerald-400' }
+    ];
+
+    function viewBuildSpace() {
+      const projects = state.ideas.filter(i => i.promotedToBuildSpace || state.tasks.some(t => t.projectId === i.id));
+      const project = projects.find(p => p.id === ui.selectedProjectId) || projects[0] || state.ideas[0];
+      const tasks = state.tasks.filter(t => t.projectId === project.id);
+      const done = tasks.filter(t => t.status === 'done').length;
+      const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+      return `
+        <div class="animate-fade-up space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold">BuildSpace</h1>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Execute projects with drag-and-drop Kanban & sprint Timeline. Completing tasks lights up your Portfolio heatmap!</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="ui.selectedProjectId=this.value;renderMainView()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border">
+                ${projects.map(p => `<option value="${p.id}" ${p.id === project.id ? 'selected' : ''}>${p.title}</option>`).join('')}
+              </select>
+              <div class="inline-flex rounded-xl overflow-hidden border border-slate-200 dark:border-obsidian-border">
+                <button onclick="ui.buildLayout='kanban';renderMainView()" class="px-3 py-2 text-xs font-semibold ${ui.buildLayout === 'kanban' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-obsidian-surface'}">Kanban</button>
+                <button onclick="ui.buildLayout='gantt';renderMainView()" class="px-3 py-2 text-xs font-semibold ${ui.buildLayout === 'gantt' ? 'bg-blue-600 text-white' : 'bg-white dark:bg-obsidian-surface'}">Timeline</button>
+              </div>
+              <button onclick="openAddTaskModal('${project.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white">+ Add Task</button>
+            </div>
+          </div>
+
+          <!-- Progress Strip -->
+          <div class="p-4 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border flex items-center gap-4">
+            <div class="text-xs font-bold shrink-0">${project.title}</div>
+            <div class="flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <div class="text-xs font-bold text-emerald-400 shrink-0">${pct}% (${done}/${tasks.length})</div>
+          </div>
+
+          ${ui.buildLayout === 'kanban' ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              ${KANBAN_COLS.map((col, colIdx) => {
+                const colTasks = tasks.filter(t => t.status === col.id);
+                return `
+                  <div class="kanban-col rounded-2xl bg-slate-100/70 dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-3 min-h-[340px] flex flex-col transition"
+                       ondragover="event.preventDefault();this.classList.add('drag-over')"
+                       ondragleave="this.classList.remove('drag-over')"
+                       ondrop="handleTaskDrop(event,'${col.id}')">
+                    <div class="flex items-center justify-between px-1 mb-3">
+                      <span class="font-display font-bold text-xs uppercase tracking-wider ${col.accent}">${col.label}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 dark:bg-slate-800">${colTasks.length}</span>
+                    </div>
+                    <div class="space-y-2.5 flex-1">
+                      ${colTasks.map(t => {
+                        const prioColor = t.priority === 'High' ? 'bg-rose-500/15 text-rose-400' : t.priority === 'Medium' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-500/15 text-slate-400';
+                        return `
+                          <div class="kanban-card cursor-grab active:cursor-grabbing rounded-xl bg-white dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/80 p-3.5 shadow-sm hover:border-blue-500/50 transition"
+                               draggable="true"
+                               ondragstart="ui.draggedTaskId='${t.id}';this.classList.add('dragging')"
+                               ondragend="this.classList.remove('dragging')">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${prioColor}">${t.priority}</span>
+                              <button onclick="deleteTask('${t.id}')" class="text-slate-400 hover:text-rose-400 text-xs" title="Delete task">&times;</button>
+                            </div>
+                            <div class="font-semibold text-xs leading-snug">${t.title}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${t.desc}</div>
+                            <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                              <div class="flex items-center gap-1.5">
+                                <span class="w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-[8px] font-bold text-white">${initials(t.assignee)}</span>
+                                <span class="text-[10px] text-slate-400 truncate max-w-[90px]">${t.assignee.split(' ')[0]}</span>
+                              </div>
+                              <div class="flex gap-1">
+                                ${colIdx > 0 ? `<button onclick="moveTask('${t.id}','${KANBAN_COLS[colIdx-1].id}')" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] hover:bg-blue-500 hover:text-white" title="Move left">←</button>` : ''}
+                                ${colIdx < 3 ? `<button onclick="moveTask('${t.id}','${KANBAN_COLS[colIdx+1].id}')" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-[10px] hover:bg-emerald-500 hover:text-white" title="Move right">→</button>` : ''}
+                              </div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <!-- Timeline / Gantt View -->
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 overflow-x-auto">
+              <div class="min-w-[680px]">
+                <div class="grid grid-cols-12 text-[11px] font-bold uppercase tracking-wider text-slate-400 pb-3 border-b border-slate-200 dark:border-slate-800">
+                  <div class="col-span-4">Task & Assignee</div>
+                  <div class="col-span-2 text-center">Week 1</div>
+                  <div class="col-span-2 text-center">Week 2</div>
+                  <div class="col-span-2 text-center">Week 3</div>
+                  <div class="col-span-2 text-center">Week 4</div>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                  ${tasks.map(t => {
+                    const leftPct = Math.min(80, Math.max(0, ((t.startDay - 1) / 24) * 100));
+                    const widthPct = Math.min(100 - leftPct, Math.max(14, (t.duration / 24) * 100));
+                    const barColor = t.status === 'done' ? 'bg-emerald-500' : t.status === 'review' ? 'bg-amber-500' : t.status === 'inprogress' ? 'bg-blue-500' : 'bg-indigo-500/70';
+                    return `
+                      <div class="grid grid-cols-12 items-center py-3.5 gap-2">
+                        <div class="col-span-4 pr-2">
+                          <div class="text-xs font-semibold truncate">${t.title}</div>
+                          <div class="text-[10px] text-slate-400">${t.assignee} · ${t.status}</div>
+                        </div>
+                        <div class="col-span-8 relative h-7 bg-slate-100 dark:bg-obsidian-elevated rounded-lg overflow-hidden">
+                          <div title="${t.title} (${t.duration} days)" class="absolute top-1 bottom-1 rounded-md ${barColor} text-white text-[10px] font-bold flex items-center px-2 truncate shadow" style="left:${leftPct}%;width:${widthPct}%">${t.duration}d</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function handleTaskDrop(e, targetStatus) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      if (ui.draggedTaskId) {
+        moveTask(ui.draggedTaskId, targetStatus);
+        ui.draggedTaskId = null;
+      }
+    }
+
+    function moveTask(taskId, newStatus) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t || t.status === newStatus) return;
+      const oldStatus = t.status;
+      t.status = newStatus;
+      if (newStatus === 'done' && oldStatus !== 'done') {
+        bumpHeatmapToday(2);
+        addActivity(`${state.currentUser.name} completed "${t.title}"`, 'BuildSpace');
+        addNotification(`Task completed! Portfolio heatmap updated.`, 'portfolio');
+        showToast(`"${t.title}" moved to Done! Heatmap updated.`);
+      } else {
+        showToast(`Moved to ${newStatus}`, 'info');
+      }
+      saveState();
+      renderMainView();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      saveState();
+      renderMainView();
+      showToast('Task removed', 'info');
+    }
+
+    function openAddTaskModal(projectId) {
+      openModal(`
+        <form onsubmit="submitNewTask(event,'${projectId}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold">Add BuildSpace Task</h2>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Task Title</label>
+            <input name="title" required placeholder="e.g., Implement OAuth callback" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Description</label>
+            <textarea name="desc" rows="2" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold">Assignee</label>
+              <input name="assignee" value="${state.currentUser.name}" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Priority</label>
+              <select name="priority" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                <option>High</option><option selected>Medium</option><option>Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold">Column</label>
+              <select name="status" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+                <option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="review">Review</option><option value="done">Done</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Start Day / Duration</label>
+              <div class="flex gap-2 mt-1">
+                <input name="startDay" type="number" min="1" max="20" value="3" class="w-1/2 px-2 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+                <input name="duration" type="number" min="1" max="14" value="5" class="w-1/2 px-2 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+              </div>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white">Add Task</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitNewTask(e, projectId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.tasks.push({
+        id: 't-' + Date.now(),
+        projectId,
+        title: fd.get('title').trim(),
+        desc: fd.get('desc').trim() || 'BuildSpace sprint deliverable.',
+        assignee: fd.get('assignee').trim() || state.currentUser.name,
+        priority: fd.get('priority'),
+        status: fd.get('status'),
+        startDay: Number(fd.get('startDay')) || 1,
+        duration: Number(fd.get('duration')) || 4
+      });
+      if (fd.get('status') === 'done') bumpHeatmapToday(1);
+      saveState();
+      closeModal();
+      showToast('Task added to BuildSpace!');
+      renderMainView();
+    }
+
+    /*************************************************************************
+     * VIEW 6: MENTORBRIDGE
+     *************************************************************************/
+
+    function viewMentors() {
+      const mentors = state.creators.filter(c => c.verification === 'Verified Mentor' || c.yoe >= 5);
+      const avgCompletion = Math.round(state.assignments.reduce((s, a) => s + a.progress, 0) / state.assignments.length);
+      const leftCount = state.assignments.filter(a => a.progress < 100).length;
+      const maxH = Math.max(...state.weeklyHours.map(d => d.hrs), 1);
+
+      return `
+        <div class="animate-fade-up space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Greeting Card -->
+            <div class="lg:col-span-2 rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-950 text-white p-6 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-extrabold text-lg">${initials(state.currentUser.name)}</div>
+                <div>
+                  <h1 class="font-display text-2xl font-extrabold">Welcome to MentorBridge, ${state.currentUser.name.split(' ')[0]}!</h1>
+                  <p class="text-xs text-emerald-200/80 mt-1">Connect experience with ambition. Click any assignment ring to log progress.</p>
+                </div>
+              </div>
+              <button onclick="document.getElementById('mentors-grid').scrollIntoView({behavior:'smooth'})" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-lime-300 text-slate-950 hover:bg-lime-200 transition shrink-0 w-fit">Find Mentor</button>
+            </div>
+            <!-- Streak Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-6">
+              <div class="font-display font-bold text-sm">🔥 ${state.streakDays}-Day Learning Streak!</div>
+              <p class="text-[11px] text-indigo-100 mt-1">Keep building every day to launch faster.</p>
+              <div class="flex justify-between mt-4">
+                ${[1,2,3,4,5,6,7].map(d => `
+                  <div class="flex flex-col items-center gap-1">
+                    <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${d <= state.streakDays ? 'bg-amber-400 text-slate-950' : 'bg-white/20 text-white/60'}">🔥</span>
+                    <span class="text-[10px]">D${d}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Assignments + KPIs -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${state.assignments.map(a => `
+                <button onclick="incrementAssignment('${a.id}')" class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4 text-left hover:border-emerald-500/40 transition flex flex-col justify-between">
+                  ${svgRing(a.progress, 64, 6, a.progress >= 100 ? '#10B981' : '#6366F1')}
+                  <div class="mt-3">
+                    <div class="font-display font-bold text-xs leading-snug">${a.title}</div>
+                    <div class="text-[10px] text-slate-400 mt-1">${a.due}</div>
+                  </div>
+                  <div class="text-[10px] text-emerald-500 font-semibold mt-2">${a.progress >= 100 ? 'Completed ✓' : 'Tap +10% →'}</div>
+                </button>
+              `).join('')}
+            </div>
+            <div class="space-y-3">
+              <div class="p-4 rounded-2xl bg-emerald-950 text-white flex justify-between items-center"><span class="text-2xl font-display font-extrabold">${leftCount}</span><span class="text-xs font-medium text-emerald-300">Assignments Left</span></div>
+              <div class="p-4 rounded-2xl bg-emerald-400 text-slate-950 flex justify-between items-center"><span class="text-2xl font-display font-extrabold">${state.attendedSessions}</span><span class="text-xs font-bold">Attended Sessions</span></div>
+              <div class="p-4 rounded-2xl bg-lime-300 text-slate-950 flex justify-between items-center"><span class="text-2xl font-display font-extrabold">${avgCompletion}%</span><span class="text-xs font-bold">Completion Rate</span></div>
+            </div>
+          </div>
+
+          <!-- Upcoming Sessions + Weekly Activity Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+              <h2 class="font-display font-bold text-base mb-4">Upcoming Sessions</h2>
+              <div class="space-y-3">
+                ${state.mentorSessions.map(s => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/70 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-semibold text-sm">${s.topic}</div>
+                      <div class="text-xs text-slate-400">${s.mentorName} · ${s.date}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 shrink-0">${s.project}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-display font-bold text-base">Recent Activity (Hours)</h2>
+                <span class="text-xs text-slate-400">This Week</span>
+              </div>
+              <div class="h-40 flex items-end justify-between gap-2 pt-4">
+                ${state.weeklyHours.map(w => `
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div class="w-full max-w-[34px] rounded-t-lg bg-gradient-to-t from-indigo-600 to-cyan-400 transition-all" style="height:${(w.hrs / maxH) * 100}%" title="${w.hrs} hrs"></div>
+                    <span class="text-[11px] font-semibold text-slate-400">${w.day}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Recommended Mentors -->
+          <div id="mentors-grid" class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+            <h2 class="font-display font-bold text-base mb-4">Recommended Mentors</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${mentors.map(m => `
+                <div class="p-4 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/70 flex flex-col justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br ${m.avatarGrad} flex items-center justify-center text-white font-bold text-xs shrink-0">${initials(m.name)}</div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-sm truncate">${m.name}</div>
+                      <div class="text-[10px] text-slate-400">${m.domain} · ${m.yoe} YoE</div>
+                    </div>
+                  </div>
+                  <button onclick="openBookMentorModal('${m.id}')" class="w-full py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:bg-emerald-500/25 transition">Request Session</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function incrementAssignment(id) {
+      const a = state.assignments.find(x => x.id === id);
+      if (!a) return;
+      a.progress = a.progress >= 100 ? 100 : Math.min(100, a.progress + 10);
+      if (a.progress === 100) {
+        bumpHeatmapToday(1);
+        showToast(`Assignment "${a.title}" completed!`);
+      }
+      saveState();
+      renderMainView();
+    }
+
+    function openBookMentorModal(mentorId) {
+      const m = state.creators.find(x => x.id === mentorId);
+      if (!m) return;
+      openModal(`
+        <form onsubmit="submitMentorBooking(event,'${m.name}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold">Request Session with ${m.name}</h2>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Topic / Question</label>
+            <input name="topic" required placeholder="e.g., Feedback on hackathon MVP pitch" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Date & Time Slot</label>
+            <input name="date" required value="Dec 21, 2026 · 2:00 PM" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold">Project Context</label>
+            <select name="project" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">
+              ${state.ideas.map(i => `<option>${i.title}</option>`).join('')}
+            </select>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950">Book Session</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitMentorBooking(e, mentorName) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.mentorSessions.unshift({
+        id: 'ms-' + Date.now(),
+        mentorName,
+        topic: fd.get('topic').trim(),
+        date: fd.get('date').trim(),
+        project: fd.get('project')
+      });
+      state.attendedSessions += 1;
+      addActivity(`Booked mentor session with ${mentorName}`, 'MentorBridge');
+      addNotification(`Session requested with ${mentorName}.`, 'mentors');
+      saveState();
+      closeModal();
+      showToast(`Session booked with ${mentorName}!`);
+      renderMainView();
+    }
+
+    /*************************************************************************
+     * VIEW 7: COORBIT PORTFOLIO
+     *************************************************************************/
+
+    function viewPortfolio() {
+      const doneTasks = state.tasks.filter(t => t.status === 'done').length;
+      const totalActivities = state.heatmap.reduce((s, c) => s + c.count, 0);
+      const userProjects = state.ideas.filter(i => i.memberIds.includes(state.currentUser.id) || i.promotedToBuildSpace);
+
+      return `
+        <div class="animate-fade-up space-y-6">
+          <!-- Creator Header -->
+          <section class="rounded-3xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-400 flex items-center justify-center text-white font-display font-extrabold text-2xl shrink-0">${initials(state.currentUser.name)}</div>
+              <div>
+                <h1 class="font-display text-2xl font-extrabold">${state.currentUser.name}</h1>
+                <p class="text-sm text-cyan-500 font-semibold">${state.currentUser.headline}</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl">${state.currentUser.bio}</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="openSharePortfolioModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-lg shadow-emerald-500/15 hover:opacity-95 transition">Share Portfolio</button>
+            </div>
+          </section>
+
+          <!-- KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4"><div class="text-2xl font-display font-extrabold text-blue-400">${userProjects.length}</div><div class="text-xs text-slate-400">Projects Shipped</div></div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4"><div class="text-2xl font-display font-extrabold text-emerald-400">${doneTasks}</div><div class="text-xs text-slate-400">Tasks Completed</div></div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4"><div class="text-2xl font-display font-extrabold text-cyan-400">${state.connections.length}</div><div class="text-xs text-slate-400">Connections</div></div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-4"><div class="text-2xl font-display font-extrabold text-indigo-400">${state.mentorSessions.length}</div><div class="text-xs text-slate-400">Mentor Sessions</div></div>
+          </div>
+
+          <!-- Live Heatmap + Tech Stack -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5 overflow-x-auto">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="font-display font-bold text-base">Last Activities Heatmap</h2>
+                  <p class="text-[11px] text-slate-400">${totalActivities} verified contributions in the last 12 weeks</p>
+                </div>
+                <div class="flex items-center gap-1 text-[10px] text-slate-400">
+                  <span>Less</span>
+                  <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-800"></span>
+                  <span class="w-3 h-3 rounded-sm bg-blue-900"></span>
+                  <span class="w-3 h-3 rounded-sm bg-blue-700"></span>
+                  <span class="w-3 h-3 rounded-sm bg-blue-500"></span>
+                  <span class="w-3 h-3 rounded-sm bg-emerald-400"></span>
+                  <span>More</span>
+                </div>
+              </div>
+              <div class="grid grid-flow-col grid-rows-7 gap-1.5 min-w-[520px]">
+                ${state.heatmap.map(c => {
+                  const bg = c.count === 0 ? 'bg-slate-200 dark:bg-slate-800/80'
+                    : c.count === 1 ? 'bg-blue-900/90'
+                    : c.count === 2 ? 'bg-blue-700'
+                    : c.count === 3 ? 'bg-blue-500'
+                    : 'bg-emerald-400';
+                  return `<div title="${c.date}: ${c.count} contributions" class="w-full aspect-square rounded-sm ${bg} hover:ring-2 hover:ring-white/60 transition"></div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+              <h2 class="font-display font-bold text-base mb-4">Current Tech Stack</h2>
+              <div class="flex flex-wrap gap-2">
+                ${state.currentUser.skills.map(s => `<span class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700">${s}</span>`).join('')}
+              </div>
+              <h3 class="font-display font-bold text-xs uppercase tracking-wider text-slate-400 mt-5 mb-2">Work & Team History</h3>
+              <div class="space-y-2">
+                ${state.teams.map(t => {
+                  const me = t.members.find(m => m.userId === state.currentUser.id);
+                  return `<div class="p-3 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-800 flex justify-between text-xs"><span class="font-semibold">${t.name}</span><span class="text-emerald-400">${me ? me.role : 'Member'}</span></div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Projects -->
+          <section class="rounded-2xl bg-white dark:bg-obsidian-surface border border-slate-200 dark:border-obsidian-border p-5">
+            <h2 class="font-display font-bold text-base mb-4">Top Projects & Contributions</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${userProjects.slice(0, 6).map(p => {
+                const pt = state.tasks.filter(t => t.projectId === p.id);
+                const pd = pt.filter(t => t.status === 'done').length;
+                const pct = pt.length ? Math.round((pd / pt.length) * 100) : (p.status === 'completed' ? 100 : 30);
+                return `
+                  <div class="p-4 rounded-xl bg-slate-50 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700/70">
+                    <div class="flex items-center justify-between">
+                      <div class="font-display font-bold text-sm">${p.title}</div>
+                      <span class="text-[10px] font-bold text-emerald-400 uppercase">${p.category}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${p.summary}</p>
+                    <div class="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 mt-3 overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-blue-500 to-emerald-400" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>${pd}/${pt.length} tasks done</span><span>${pct}%</span></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function openSharePortfolioModal() {
+      const slug = state.currentUser.name.toLowerCase().replace(/\s+/g, '-');
+      const url = `https://coorbit.app/u/${slug}`;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold">Share Verifiable Portfolio</h2>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Share your live Coorbit showcase with hackathon judges, recruiters, or collaborators.</p>
+          <div class="flex gap-2">
+            <input id="share-url-input" readonly value="${url}" class="flex-1 px-3 py-2 text-xs rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+            <button onclick="copyShareUrl()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950">Copy</button>
+          </div>
+          <button onclick="downloadPortfolioJSON()" class="w-full py-2.5 rounded-xl text-xs font-semibold border border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10">Download Portfolio Summary (.json)</button>
+        </div>
+      `);
+    }
+
+    function copyShareUrl() {
+      const input = document.getElementById('share-url-input');
+      input.select();
+      try {
+        document.execCommand('copy');
+        showToast('Portfolio URL copied to clipboard!');
+      } catch (e) {
+        showToast('URL selected — press Ctrl+C to copy', 'info');
+      }
+    }
+
+    function downloadPortfolioJSON() {
+      const blob = new Blob([JSON.stringify({ user: state.currentUser, tasksDone: state.tasks.filter(t => t.status === 'done').length, teams: state.teams.map(t => t.name) }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'coorbit-portfolio.json';
+      a.click();
+      showToast('Downloaded coorbit-portfolio.json!');
+    }
+
+    /*************************************************************************
+     * PROFILE & SKILL EDITOR MODAL (LIVE RECALCULATES MATCH ENGINE)
+     *************************************************************************/
+
+    function openProfileModal() {
+      const u = state.currentUser;
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl font-bold">Profile & Skill Editor</h2>
+              <p class="text-xs text-slate-400">Changes live-recalculate Match Engine compatibility scores!</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold">Full Name</label>
+              <input id="prof-name" value="${u.name}" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold">Headline</label>
+              <input id="prof-headline" value="${u.headline}" class="mt-1 w-full px-3 py-2 text-sm rounded-xl bg-slate-100 dark:bg-obsidian-elevated border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-semibold block mb-2">My Skills (tap to toggle)</label>
+            <div class="flex flex-wrap gap-2">
+              ${ALL_SKILLS.map(s => {
+                const active = u.skills.includes(s);
+                return `<button type="button" onclick="toggleMySkill('${s}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${active ? 'bg-cyan-500 text-slate-950 border-cyan-400' : 'bg-transparent border-slate-300 dark:border-slate-700 text-slate-500'}">${s}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">Reset Demo Data</button>
+            <button type="button" onclick="saveProfileEdits()" class="px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white">Save & Recalculate Matches</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleMySkill(skill) {
+      const s = state.currentUser.skills;
+      if (s.includes(skill)) state.currentUser.skills = s.filter(x => x !== skill);
+      else s.push(skill);
+      saveState();
+      openProfileModal();
+    }
+
+    function saveProfileEdits() {
+      const nameEl = document.getElementById('prof-name');
+      const headEl = document.getElementById('prof-headline');
+      if (nameEl) state.currentUser.name = nameEl.value.trim() || state.currentUser.name;
+      if (headEl) state.currentUser.headline = headEl.value.trim() || state.currentUser.headline;
+      saveState();
+      closeModal();
+      renderSidebar();
+      renderMainView();
+      showToast('Profile saved! Match Engine scores updated.');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getSeedState();
+      saveState(state);
+      closeModal();
+      renderSidebar();
+      updateHeaderBadges();
+      renderMainView();
+      showToast('Demo data reset to factory defaults!', 'info');
+    }
+
+    /*************************************************************************
+     * INITIALIZE
+     *************************************************************************/
+    (function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+
+      renderSidebar();
+      updateHeaderBadges();
+      renderMainView();
+    })();
+  </script>
+</body>
+</html>
